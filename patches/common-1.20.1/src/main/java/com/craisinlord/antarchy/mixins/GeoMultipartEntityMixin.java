@@ -2,9 +2,13 @@ package com.craisinlord.antarchy.mixins;
 
 import com.craisinlord.antarchy.content.hitbox.GeoHitboxRegistry;
 import com.craisinlord.antarchy.content.hitbox.GeoHitboxMultipartOwner;
+import com.craisinlord.antarchy.content.entity.AlphaMantisEntity;
+import com.craisinlord.antarchy.content.entity.mantis.AlphaMantisPartEntity;
+import com.craisinlord.anthology.forge.multipart.MultipartPartEntity;
 import com.craisinlord.anthology.multipart.MultipartLayout;
 import com.craisinlord.anthology.multipart.MultipartFramework;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.damagesource.DamageSource;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -77,6 +81,19 @@ public abstract class GeoMultipartEntityMixin implements GeoHitboxMultipartOwner
     @Override
     public void anthology$setMultipartParts(@Nullable Entity[] parts) {
         this.antarchy$geoMultipartParts = parts;
+    }
+
+    @Override
+    public boolean anthology$hurtMultipartPart(Entity part, DamageSource source, float amount) {
+        Entity self = (Entity) (Object) this;
+        if (self instanceof AlphaMantisEntity mantis && part instanceof MultipartPartEntity geoPart) {
+            String name = geoPart.getPartName().toLowerCase(java.util.Locale.ROOT);
+            AlphaMantisPartEntity.Kind kind = name.contains("razor") || name.contains("arm")
+                    ? AlphaMantisPartEntity.Kind.CLAW
+                    : AlphaMantisPartEntity.Kind.FACE;
+            return mantis.hurtPart(kind, source, amount);
+        }
+        return self.hurt(source, amount);
     }
 
     @Override
