@@ -83,27 +83,20 @@ public final class GeoHitboxRegistry {
             return;
         }
 
-        AABB combined = null;
-        for (GeoHitboxSyncPayload.Box box : cubeBounds) {
-            if (box == null) {
-                continue;
-            }
-            AABB next = padThinAxes(new AABB(
-                    box.minX(), box.minY(), box.minZ(),
-                    box.maxX(), box.maxY(), box.maxZ()
-            ));
-            GeoHitboxSyncPayload.Box padded = new GeoHitboxSyncPayload.Box(
-                    (float) next.minX, (float) next.minY, (float) next.minZ,
-                    (float) next.maxX, (float) next.maxY, (float) next.maxZ
-            );
-            if (!validBox(padded)) {
-                continue;
-            }
-            combined = combined == null ? next : combined.minmax(next);
+        if (frame == null || frame.bounds.size() >= MAX_PARTS && !frame.bounds.containsKey(boneName)) {
+            return;
         }
-        if (combined != null) {
-            frame.bounds.put(boneName, combined);
+
+        // The renderer supplies one box per cube, so this key must stay unique.
+        // Keep the measured geometry unchanged; no padding or artificial inflation.
+        GeoHitboxSyncPayload.Box box = cubeBounds.get(0);
+        if (!validBox(box)) {
+            return;
         }
+        frame.bounds.put(boneName, new AABB(
+                box.minX(), box.minY(), box.minZ(),
+                box.maxX(), box.maxY(), box.maxZ()
+        ));
     }
 
     /**
@@ -130,7 +123,7 @@ public final class GeoHitboxRegistry {
                 boxes.add(new GeoHitboxSyncPayload.Box(0, 0, 0, 0, 0, 0));
                 continue;
             }
-            AABB box = padThinAxes(current);
+            AABB box = current;
             boxes.add(new GeoHitboxSyncPayload.Box(
                     (float) box.minX, (float) box.minY, (float) box.minZ,
                     (float) box.maxX, (float) box.maxY, (float) box.maxZ
@@ -535,7 +528,7 @@ public final class GeoHitboxRegistry {
         if (maxX - minX < 0.08D) { minX -= 0.04D; maxX += 0.04D; }
         if (maxY - minY < 0.08D) { minY -= 0.04D; maxY += 0.04D; }
         if (maxZ - minZ < 0.08D) { minZ -= 0.04D; maxZ += 0.04D; }
-        return new AABB(minX, minY, minZ, maxX, maxY, maxZ).inflate(0.015D);
+        return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
     private static final class Frame {
