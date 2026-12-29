@@ -111,6 +111,7 @@ def apply_source_patches() -> None:
     common_mixins = UPSTREAM / "common-1.20.1/src/main/resources/antarchy-common.mixins.json"
     add_mixin(common_mixins, "mixins", "GeoMultipartEntityMixin")
     add_mixin(common_mixins, "mixins", "GeoHitboxEntityMixin")
+    add_mixin(common_mixins, "mixins", "CustomBossHitboxSyncMixin")
     add_mixin(common_mixins, "client", "client.GeoEntityRendererHitboxMixin")
 
     forge_mixins = UPSTREAM / "forge-1.20.1/src/main/resources/antarchy-forge.mixins.json"
