@@ -14,7 +14,6 @@ import org.spongepowered.asm.mixin.Unique;
  * hand-authored multipart implementation. Existing boss owners are not targeted.
  */
 @Mixin(targets = {
-        "com.craisinlord.antarchy.content.entity.AppleCowEntity",
         "com.craisinlord.antarchy.content.entity.BedBugEntity",
         "com.craisinlord.antarchy.content.entity.basilisk.BasiliskEntity",
         "com.craisinlord.antarchy.content.entity.BomberEntity",
