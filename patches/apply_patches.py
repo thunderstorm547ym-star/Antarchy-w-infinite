@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = ROOT / "antarchy"
 PATCHES = ROOT / "patches"
+ANTHOLOGY = ROOT / "anthology"
 
 
 def copy_overlay(source_relative: str, target_relative: str) -> None:
@@ -119,6 +120,33 @@ def patch_glimmer_frog_behavior() -> None:
     path.write_text(source, encoding="utf-8")
 
 
+def prepare_local_dependencies() -> None:
+    """
+    Stage the local compile-only JARs expected by the two Forge 1.20.1 builds.
+    The upstream Antarchy checkout keeps these binaries in sibling folders,
+    while ForgeGradle's flatDir lookup is most reliable from the module libs folder.
+    """
+    antarchy_libs = UPSTREAM / "forge-1.20.1/libs"
+    antarchy_libs.mkdir(parents=True, exist_ok=True)
+
+    local_jars = [
+        UPSTREAM / "infinite_dimensions_jars/embeddium-0.3.31+mc1.20.1.jar",
+        UPSTREAM / "infinite_dimensions_jars/antos-forge-1.20.1-1.6.5.jar",
+        UPSTREAM / "infinite_dimensions_jars/infinity-2.7.2+1.20.1-forge.jar",
+        UPSTREAM / "integrated_api_jars/integrated_api-forge-1.20.1-1.9.2.jar",
+    ]
+    for source in local_jars:
+        if not source.is_file():
+            raise RuntimeError(f"Missing Antarchy local dependency: {source}")
+        shutil.copy2(source, antarchy_libs / source.name)
+
+    embeddium = UPSTREAM / "infinite_dimensions_jars/embeddium-0.3.31+mc1.20.1.jar"
+    anthology_compile = ANTHOLOGY / "compile_jars"
+    anthology_compile.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(embeddium, anthology_compile / embeddium.name)
+    print("Staged local Forge compile dependencies.")
+
+
 def apply_source_patches() -> None:
     copy_overlay("common-1.20.1/src/main/java", "common-1.20.1/src/main/java")
     copy_overlay("common-1.x-shared/src/main/java", "common-1.x-shared/src/main/java")
@@ -135,6 +163,44 @@ def apply_source_patches() -> None:
     add_mixin(forge_mixins, "mixins", "multipart.MultipartPartNoPlayerCollisionMixin")
 
     patch_payload_handlers()
+
+
+def overlay_custom_ported_anthology() -> None:
+    artifact_dir = ANTHOLOGY / "forge-1.20.1/build/libs"
+    candidates = [
+        p for p in artifact_dir.glob("*.jar")
+        if "sources" not in p.name.lower() and "slim" not in p.name.lower()
+        and "javadoc" not in p.name.lower()
+    ]
+    if not candidates:
+        raise RuntimeError(f"No Anthology Forge JAR found in {artifact_dir}")
+    main = next((p for p in candidates if p.name.startswith("anthology-1.2.1+1.20.1-forge")), candidates[0])
+
+    overlay_dir = PATCHES / "ported-binaries"
+    class_data = gzip.decompress(base64.b64decode(
+        (overlay_dir / "MultipartPartEntity.class.gz.b64").read_text(encoding="ascii").strip()
+    ))
+    resource_data = (overlay_dir / "turning_slab_collision.json").read_bytes()
+    overlays = {
+        "com/craisinlord/anthology/forge/multipart/MultipartPartEntity.class": class_data,
+        "assets/anthology/blockstates/turning_slab_collision.json": resource_data,
+    }
+
+    temporary = main.with_suffix(".custom-port.jar")
+    with zipfile.ZipFile(main, "r") as source, zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as output:
+        for info in source.infolist():
+            if info.filename in overlays:
+                continue
+            output.writestr(info, source.read(info.filename))
+        for name, data in overlays.items():
+            output.writestr(name, data)
+    temporary.replace(main)
+
+    destination_dir = UPSTREAM / "anthology_jars"
+    destination_dir.mkdir(parents=True, exist_ok=True)
+    destination = destination_dir / "anthology-1.2.1+1.20.1-forge.jar"
+    shutil.copy2(main, destination)
+    print(f"Restored custom MultipartPartEntity in {destination}")
 
 
 def overlay_custom_ported_rainbow_ant(jars_root: Path) -> None:
@@ -172,7 +238,11 @@ def overlay_custom_ported_rainbow_ant(jars_root: Path) -> None:
 
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "all"
+    if mode in ("prepare", "all"):
+        prepare_local_dependencies()
     if mode in ("apply", "all"):
         apply_source_patches()
+    if mode in ("overlay-anthology", "all"):
+        overlay_custom_ported_anthology()
     if mode in ("overlay", "all"):
         overlay_custom_ported_rainbow_ant(UPSTREAM / "forge-1.20.1/build/libs")
