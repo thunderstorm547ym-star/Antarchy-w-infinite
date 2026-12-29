@@ -3,6 +3,7 @@ package com.craisinlord.antarchy.mixins;
 import com.craisinlord.antarchy.content.hitbox.GeoHitboxRegistry;
 import com.craisinlord.antarchy.content.hitbox.GeoHitboxMultipartOwner;
 import com.craisinlord.anthology.multipart.MultipartLayout;
+import com.craisinlord.anthology.multipart.MultipartFramework;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -81,7 +82,7 @@ public abstract class GeoMultipartEntityMixin implements GeoHitboxMultipartOwner
 
     @Override
     public void anthology$syncMultipartParts() {
-        GeoHitboxMultipartOwner.super.anthology$syncMultipartParts();
+        MultipartFramework.syncMultipartParts((GeoHitboxMultipartOwner) (Object) this);
         GeoHitboxRegistry.syncPartPositions((Entity) (Object) this);
     }
 }
