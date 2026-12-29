@@ -269,6 +269,13 @@ public final class GeoHitboxRegistry {
     }
 
     private static AABB findPartBox(Entity parent, String partName, Map<String, AABB> byBone) {
+        ResourceLocation typeKey = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(parent.getType());
+        if (typeKey != null && typeKey.getPath().equals("kraken")) {
+            AABB kraken = findKrakenPartBox(partName, byBone);
+            if (kraken != null) {
+                return kraken;
+            }
+        }
         AABB exact = byBone.get(partName);
         if (exact != null) {
             return exact;
@@ -305,6 +312,77 @@ public final class GeoHitboxRegistry {
             }
         }
         return union;
+    }
+
+    /**
+     * Kraken already owns a carefully authored 91-part multipart layout. Its
+     * tentacles are split into consecutive collision segments, so mapping every
+     * segment to a wildcard union makes the entire limb one oversized hitbox.
+     * Match each segment to the corresponding animated model bone instead.
+     */
+    private static AABB findKrakenPartBox(String partName, Map<String, AABB> byBone) {
+        String name = normalize(partName);
+        String[] arm = {"l_shoulder", "l_arm", "l_arm2", "l_arm3", "l_arm4",
+                "l_hand", "l_hand2", "l_hand_tip", "Grab"};
+        String[] rightArm = {"r_shoulder", "r_arm", "r_arm2", "r_arm3", "r_arm4",
+                "r_hand", "r_hand2", "r_hand_tip", "Grab"};
+        String[] center = {"center_tentacule", "center_tentacule2", "center_tentacule3",
+                "center_tentacule4", "center_tentacule5", "center_tentacule6", "center_tentacule6"};
+        String[] centerBack = {"center_tentacule_back", "center_tentacule_back2",
+                "center_tentacule_back3", "center_tentacule_back4",
+                "center_tentacule_back5", "center_tentacule_back6", "center_tentacule_back6"};
+        String[] leftBack = {"l_back_tentacule", "l_back_tentacule2", "l_back_tentacule3",
+                "l_back_tentacule4", "l_back_tentacule5", "l_back_tentacule6", "l_back_tentacule6"};
+        String[] rightBack = {"r_back_tentacule", "r_back_tentacule2", "r_back_tentacule3",
+                "r_back_tentacule4", "r_back_tentacule5", "r_back_tentacule6", "r_back_tentacule6"};
+        String[] left = {"l_tentacule", "l_tentacule2", "l_tentacule3",
+                "l_tentacule4", "l_tentacule5", "l_tentacule6", "l_tentacule6"};
+        String[] right = {"r_tentacule", "r_tentacule2", "r_tentacule3",
+                "r_tentacule4", "r_tentacule5", "r_tentacule6", "r_tentacule6"};
+
+        String[] chain = null;
+        int segment = -1;
+        int split = name.lastIndexOf('_');
+        if (split > 0 && split < name.length() - 1) {
+            try {
+                segment = Integer.parseInt(name.substring(split + 1));
+                String limb = name.substring(0, split);
+                chain = switch (limb) {
+                    case "leftarm" -> arm;
+                    case "rightarm" -> rightArm;
+                    case "front" -> center;
+                    case "back" -> centerBack;
+                    case "leftback" -> leftBack;
+                    case "rightback" -> rightBack;
+                    case "left" -> left;
+                    case "right" -> right;
+                    default -> null;
+                };
+            } catch (NumberFormatException ignored) {
+                segment = -1;
+            }
+        }
+        if (chain != null && segment >= 0 && segment < chain.length) {
+            AABB selected = byBone.get(chain[segment]);
+            if (selected != null) {
+                return selected;
+            }
+        }
+
+        // Head, body, facial details and fins have dedicated authored parts.
+        String exactBone = switch (name) {
+            case "snout", "crest" -> "head_top";
+            case "beak" -> "jaw";
+            case "lefteye" -> "left_eye";
+            case "righteye" -> "right_eye";
+            case "bodybackleft", "bodyfrontleft", "bodybackright", "bodyfrontright",
+                 "finlowleft", "finmiddleleft", "finhighleft",
+                 "finlowright", "finmiddleright", "finhighright" -> "body";
+            case "headlowbackleft", "headlowfrontleft", "headhighbackleft", "headhighfrontleft",
+                 "headlowbackright", "headlowfrontright", "headhighbackright", "headhighfrontright" -> "head_top";
+            default -> null;
+        };
+        return exactBone == null ? null : byBone.get(exactBone);
     }
 
     private static List<String> aliases(Entity parent, String partName) {
