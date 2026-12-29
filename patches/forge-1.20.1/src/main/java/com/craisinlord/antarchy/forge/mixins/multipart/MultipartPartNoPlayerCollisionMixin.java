@@ -23,6 +23,16 @@ public abstract class MultipartPartNoPlayerCollisionMixin {
         }
     }
 
+    @Inject(method = "isPickable", at = @At("HEAD"), cancellable = true, remap = false)
+    private void antarchy$hideAbsentModelBonesFromSelection(CallbackInfoReturnable<Boolean> cir) {
+        MultipartPartEntity part = (MultipartPartEntity) (Object) this;
+        Entity parent = part.getParent();
+        if (parent != null && GeoHitboxRegistry.hasModelHitboxes(parent)
+                && GeoHitboxRegistry.dynamicBox(part) == null) {
+            cir.setReturnValue(false);
+        }
+    }
+
     @Inject(method = "canBeCollidedWith", at = @At("HEAD"), cancellable = true, remap = false)
     private void antarchy$useCurrentModelBounds(CallbackInfoReturnable<Boolean> cir) {
         MultipartPartEntity part = (MultipartPartEntity) (Object) this;
