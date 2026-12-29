@@ -96,7 +96,13 @@ public abstract class GeoEntityRendererHitboxMixin<T extends Entity & GeoAnimata
             float px = (float) pivot.x / 16.0F;
             float py = (float) pivot.y / 16.0F;
             float pz = (float) pivot.z / 16.0F;
+            // GeckoLib stores the bone matrix before the renderer translates away
+            // from the bone pivot; reproduce that final step before the cube transform.
+            float bonePivotX = bone.getPivotX() / 16.0F;
+            float bonePivotY = bone.getPivotY() / 16.0F;
+            float bonePivotZ = bone.getPivotZ() / 16.0F;
             Matrix4f cubeToEntity = new Matrix4f(boneToEntity)
+                    .translate(-bonePivotX, -bonePivotY, -bonePivotZ)
                     .translate(px, py, pz)
                     .rotateZ((float) rotation.z)
                     .rotateY((float) rotation.y)
