@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * Keeps multipart part positions in step with the latest model-space boxes and
  * prevents the oversized parent entity from being selected instead of its parts.
  */
-@Mixin(Entity.class)
+@Mixin(value = Entity.class, priority = 900)
 public abstract class GeoHitboxEntityMixin {
     @Inject(method = "tick", at = @At("TAIL"))
     private void antarchy$syncModelHitboxes(CallbackInfo ci) {
