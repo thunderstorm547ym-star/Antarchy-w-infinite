@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-UPSTREAM = Path(__file__).resolve().parents[2] / "antarchy"
+UPSTREAM = ROOT / "antarchy"
 PATCHES = ROOT / "patches"
 
 
