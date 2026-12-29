@@ -36,6 +36,9 @@ public abstract class GeoEntityRendererHitboxMixin<T extends Entity & GeoAnimata
                                             int packedOverlay, float red, float green, float blue,
                                             float alpha, CallbackInfo ci) {
         if (animatable instanceof MultipartEntityOwner) {
+            if (bone.getParent() == null) {
+                GeoHitboxRegistry.beginFrame(animatable);
+            }
             bone.setTrackingMatrices(true);
         }
     }
@@ -122,5 +125,16 @@ public abstract class GeoEntityRendererHitboxMixin<T extends Entity & GeoAnimata
                         (float) maxX, (float) maxY, (float) maxZ
                 )
         ));
+    }
+
+    @Inject(method = "renderRecursively", at = @At("RETURN"), remap = false)
+    private void antarchy$finishHitboxFrame(PoseStack poseStack, T animatable, GeoBone bone,
+                                            RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer,
+                                            boolean isReRender, float partialTick, int packedLight,
+                                            int packedOverlay, float red, float green, float blue,
+                                            float alpha, CallbackInfo ci) {
+        if (animatable instanceof MultipartEntityOwner && bone.getParent() == null) {
+            GeoHitboxRegistry.finishFrame(animatable);
+        }
     }
 }
