@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.forge.mixins.multipart;
 
 import com.craisinlord.antarchy.content.hitbox.GeoHitboxRegistry;
 import com.craisinlord.anthology.forge.multipart.MultipartPartEntity;
+import com.craisinlord.anthology.multipart.PassableParts;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
@@ -27,7 +28,7 @@ public abstract class MultipartPartNoPlayerCollisionMixin {
         MultipartPartEntity part = (MultipartPartEntity) (Object) this;
         Entity parent = part.getParent();
         if (parent != null && GeoHitboxRegistry.hasModelHitboxes(parent)) {
-            cir.setReturnValue(GeoHitboxRegistry.dynamicBox(part) != null);
+            cir.setReturnValue(GeoHitboxRegistry.dynamicBox(part) != null && !PassableParts.passable(parent));
         }
     }
 }
