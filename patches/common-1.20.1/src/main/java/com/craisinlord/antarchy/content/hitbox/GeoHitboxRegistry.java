@@ -339,8 +339,8 @@ public final class GeoHitboxRegistry {
                 case "leftarm" -> result.addAll(List.of("left_arm", "left_arm2", "left_arm3"));
                 case "rightclaw" -> result.addAll(List.of("bottom_pincer_right*", "right_razor*"));
                 case "leftclaw" -> result.addAll(List.of("bottom_pincer_left*", "left_razor*"));
-                case "rightlegs" -> result.addAll(List.of("right_front_leg", "right_leg", "right_leg_back"));
-                case "leftlegs" -> result.addAll(List.of("left_front_leg", "left_leg", "left_leg_back"));
+                case "rightlegs" -> result.addAll(List.of("right_front_leg*", "right_leg*", "right_leg_back*"));
+                case "leftlegs" -> result.addAll(List.of("left_front_leg*", "left_leg*", "left_leg_back*"));
                 default -> {
                 }
             }
@@ -353,12 +353,18 @@ public final class GeoHitboxRegistry {
                 result.addAll(List.of("head_top*", "mouth"));
             } else if (name.equals("beak")) {
                 result.addAll(List.of("jaw*", "mouth"));
-            } else if (name.equals("left_eye")) {
+            } else if (name.equals("lefteye")) {
                 result.add("left_eye");
-            } else if (name.equals("right_eye")) {
+            } else if (name.equals("righteye")) {
                 result.add("right_eye");
-            } else if (name.contains("arm")) {
-                result.addAll(List.of("l_arm*", "r_arm*", "l_hand*", "r_hand*"));
+            } else if (name.contains("arm") && name.contains("left")) {
+                result.addAll(List.of("l_arm*", "l_hand*"));
+            } else if (name.contains("arm") && name.contains("right")) {
+                result.addAll(List.of("r_arm*", "r_hand*"));
+            } else if (name.contains("back") && name.contains("left")) {
+                result.add("l_back_tentacule*");
+            } else if (name.contains("back") && name.contains("right")) {
+                result.add("r_back_tentacule*");
             } else if (name.contains("back")) {
                 result.addAll(List.of("center_tentacule_back*", "l_back_tentacule*", "r_back_tentacule*"));
             } else if (name.contains("left")) {
