@@ -29,24 +29,6 @@ import software.bernie.geckolib.core.animatable.GeoAnimatable;
  */
 @Mixin(value = GeoEntityRenderer.class, remap = false)
 public abstract class GeoEntityRendererHitboxMixin<T extends Entity & GeoAnimatable> {
-    @Inject(method = "render", at = @At("HEAD"), remap = false)
-    private void antarchy$beginHitboxFrame(T entity, float entityYaw, float partialTick,
-                                           PoseStack poseStack, MultiBufferSource bufferSource,
-                                           int packedLight, CallbackInfo ci) {
-        if (entity instanceof MultipartEntityOwner) {
-            GeoHitboxRegistry.beginFrame(entity);
-        }
-    }
-
-    @Inject(method = "render", at = @At("RETURN"), remap = false)
-    private void antarchy$finishHitboxFrame(T entity, float entityYaw, float partialTick,
-                                            PoseStack poseStack, MultiBufferSource bufferSource,
-                                            int packedLight, CallbackInfo ci) {
-        if (entity instanceof MultipartEntityOwner) {
-            GeoHitboxRegistry.finishFrame(entity);
-        }
-    }
-
     @Inject(method = "renderRecursively", at = @At("HEAD"), remap = false)
     private void antarchy$trackAnimatedBone(PoseStack poseStack, T animatable, GeoBone bone,
                                             RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer,
