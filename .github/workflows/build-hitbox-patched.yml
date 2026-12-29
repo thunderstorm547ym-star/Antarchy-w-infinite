@@ -38,13 +38,6 @@ jobs:
           ref: 63618fd792deb1451556bf3c5d8c4f32f6229c98
           path: anthology
 
-      - name: Checkout exact Anthology 1.2.1 source
-        uses: actions/checkout@v4
-        with:
-          repository: craisinlord/anthology
-          ref: 63618fd792deb1451556bf3c5d8c4f32f6229c98
-          path: anthology
-
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -75,6 +68,10 @@ jobs:
       - name: Restore custom Anthology multipart implementation
         run: |
           python3 patches/apply_patches.py overlay-anthology
+
+      - name: Stage custom Anthology artifact for Antarchy
+        run: |
+          python3 patches/apply_patches.py stage-antarchy
 
       - name: Build Forge 1.20.1 only
         working-directory: antarchy/forge-1.20.1
