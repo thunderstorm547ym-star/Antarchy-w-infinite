@@ -262,6 +262,14 @@ public final class GeoHitboxRegistry {
         RELATIVE_BOXES.put(parent, mapped);
     }
 
+    /**
+     * Resolve one authored multipart part to one animated model cube.
+     *
+     * Antarchy's older aliases sometimes matched several bones and combined
+     * their AABBs with minmax(). That produced large invisible hitboxes spanning
+     * gaps between limbs, pincers and other separate model pieces. Keep the
+     * authored part mapping, but select a single matching cube instead.
+     */
     private static AABB findPartBox(Entity parent, String partName, Map<String, AABB> byBone) {
         ResourceLocation typeKey = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(parent.getType());
         if (typeKey != null && typeKey.getPath().equals("kraken")) {
@@ -270,29 +278,25 @@ public final class GeoHitboxRegistry {
                 return kraken;
             }
         }
+
         AABB exact = byBone.get(partName);
         if (exact != null) {
             return exact;
         }
 
-        AABB union = null;
         for (String alias : aliases(parent, partName)) {
             boolean prefix = alias.endsWith("*");
             String key = prefix ? alias.substring(0, alias.length() - 1) : alias;
+            String normalizedKey = normalize(key);
             for (Map.Entry<String, AABB> entry : byBone.entrySet()) {
-                String normalizedKey = normalize(key);
                 String normalizedCandidate = normalize(entry.getKey());
                 boolean match = prefix
                         ? normalizedCandidate.startsWith(normalizedKey)
-                            || normalizedCandidate.contains(normalizedKey)
                         : normalizedCandidate.equals(normalizedKey);
                 if (match) {
-                    union = union == null ? entry.getValue() : union.minmax(entry.getValue());
+                    return entry.getValue();
                 }
             }
-        }
-        if (union != null) {
-            return union;
         }
 
         String normalized = normalize(partName);
@@ -302,10 +306,10 @@ public final class GeoHitboxRegistry {
                     && (candidate.equals(normalized)
                     || candidate.startsWith(normalized)
                     || normalized.startsWith(candidate))) {
-                union = union == null ? entry.getValue() : union.minmax(entry.getValue());
+                return entry.getValue();
             }
         }
-        return union;
+        return null;
     }
 
     /**
