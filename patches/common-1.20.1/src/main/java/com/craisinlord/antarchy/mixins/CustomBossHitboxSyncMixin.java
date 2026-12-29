@@ -14,7 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = {
         "com.craisinlord.antarchy.content.entity.royal.KingEntity",
         "com.craisinlord.antarchy.content.entity.royal.QueenEntity",
-        "com.craisinlord.antarchy.content.entity.antzilla.AntzillaEntity"
+        "com.craisinlord.antarchy.content.entity.antzilla.AntzillaEntity",
+        "com.craisinlord.antarchy.content.entity.kraken.KrakenEntity"
 })
 public abstract class CustomBossHitboxSyncMixin {
     @Inject(method = "anthology$syncMultipartParts", at = @At("TAIL"), remap = false)
