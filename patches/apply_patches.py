@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = ROOT / "antarchy"
+ANTHOLOGY = ROOT / "anthology"
 PATCHES = ROOT / "patches"
 ANTHOLOGY = ROOT / "anthology"
 
@@ -147,7 +148,48 @@ def prepare_local_dependencies() -> None:
     print("Staged local Forge compile dependencies.")
 
 
+
+def patch_anthology_build() -> None:
+    path = ANTHOLOGY / "forge-1.20.1/build.gradle"
+    source = path.read_text(encoding="utf-8")
+    # Embeddium is only an optional compatibility target in this source set;
+    # no Java source imports its classes. Removing the compile-only/runtime-only
+    # local dependency avoids an unnecessary artifact transform in CI.
+    source = source.replace(
+        '    compileOnly fg.deobf("anthology.compile_jars:embeddium:0.3.31+mc1.20.1")\\n',
+        ""
+    )
+    source = source.replace(
+        "    runtimeOnly fg.deobf('anthology.compile_jars:embeddium:0.3.31+mc1.20.1')\\n",
+        ""
+    )
+    path.write_text(source, encoding="utf-8")
+
+
+def stage_antarchy_local_jars() -> None:
+    module = UPSTREAM / "forge-1.20.1"
+    library_dir = module / "libs"
+    library_dir.mkdir(parents=True, exist_ok=True)
+    inputs = [
+        UPSTREAM / "infinite_dimensions_jars/embeddium-0.3.31+mc1.20.1.jar",
+        UPSTREAM / "infinite_dimensions_jars/antos-forge-1.20.1-1.6.5.jar",
+        UPSTREAM / "integrated_api_jars/integrated_api-forge-1.20.1-1.9.2.jar",
+    ]
+    for source in inputs:
+        if not source.is_file():
+            raise RuntimeError(f"Missing Antarchy local compile/runtime JAR: {source}")
+        shutil.copy2(source, library_dir / source.name)
+
+    anthology_output = ANTHOLOGY / "forge-1.20.1/build/libs/anthology-1.2.1+1.20.1-forge.jar"
+    if not anthology_output.is_file():
+        raise RuntimeError(f"Missing built Anthology artifact: {anthology_output}")
+    destination = UPSTREAM / "anthology_jars/anthology-1.2.1+1.20.1-forge.jar"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(anthology_output, destination)
+
+
 def apply_source_patches() -> None:
+    patch_anthology_build()
     copy_overlay("common-1.20.1/src/main/java", "common-1.20.1/src/main/java")
     copy_overlay("common-1.x-shared/src/main/java", "common-1.x-shared/src/main/java")
     copy_overlay("forge-1.20.1/src/main/java", "forge-1.20.1/src/main/java")
@@ -163,6 +205,7 @@ def apply_source_patches() -> None:
     add_mixin(forge_mixins, "mixins", "multipart.MultipartPartNoPlayerCollisionMixin")
 
     patch_payload_handlers()
+    stage_antarchy_local_jars()
 
 
 def overlay_custom_ported_anthology() -> None:
