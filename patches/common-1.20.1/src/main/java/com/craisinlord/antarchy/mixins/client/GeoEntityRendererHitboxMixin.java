@@ -27,9 +27,9 @@ import software.bernie.geckolib.core.animatable.GeoAnimatable;
  * Reads the exact animated bone and cube transforms GeckoLib is using for rendering.
  * The resulting model-space AABBs are collected once per frame and sent to the server.
  */
-@Mixin(GeoEntityRenderer.class)
+@Mixin(value = GeoEntityRenderer.class, remap = false)
 public abstract class GeoEntityRendererHitboxMixin<T extends Entity & GeoAnimatable> {
-    @Inject(method = "render", at = @At("HEAD"))
+    @Inject(method = "render", at = @At("HEAD"), remap = false)
     private void antarchy$beginHitboxFrame(T entity, float entityYaw, float partialTick,
                                            PoseStack poseStack, MultiBufferSource bufferSource,
                                            int packedLight, CallbackInfo ci) {
@@ -38,7 +38,7 @@ public abstract class GeoEntityRendererHitboxMixin<T extends Entity & GeoAnimata
         }
     }
 
-    @Inject(method = "render", at = @At("RETURN"))
+    @Inject(method = "render", at = @At("RETURN"), remap = false)
     private void antarchy$finishHitboxFrame(T entity, float entityYaw, float partialTick,
                                             PoseStack poseStack, MultiBufferSource bufferSource,
                                             int packedLight, CallbackInfo ci) {
@@ -47,7 +47,7 @@ public abstract class GeoEntityRendererHitboxMixin<T extends Entity & GeoAnimata
         }
     }
 
-    @Inject(method = "renderRecursively", at = @At("HEAD"))
+    @Inject(method = "renderRecursively", at = @At("HEAD"), remap = false)
     private void antarchy$trackAnimatedBone(PoseStack poseStack, T animatable, GeoBone bone,
                                             RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer,
                                             boolean isReRender, float partialTick, int packedLight,
@@ -60,6 +60,7 @@ public abstract class GeoEntityRendererHitboxMixin<T extends Entity & GeoAnimata
 
     @Inject(
             method = "renderRecursively",
+            remap = false,
             at = @At(
                     value = "INVOKE",
                     target = "Lsoftware/bernie/geckolib/util/RenderUtils;translateAwayFromPivotPoint(Lcom/mojang/blaze3d/vertex/PoseStack;Lsoftware/bernie/geckolib/cache/object/GeoBone;)V",
