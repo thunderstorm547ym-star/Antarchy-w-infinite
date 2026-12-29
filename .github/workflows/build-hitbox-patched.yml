@@ -44,11 +44,11 @@ jobs:
           python3 -m py_compile patches/apply_patches.py
           python3 patches/apply_patches.py apply
 
-      - name: Build Forge 1.20.1
-        working-directory: antarchy
+      - name: Build Forge 1.20.1 only
+        working-directory: antarchy/forge-1.20.1
         run: |
           chmod +x gradlew
-          ./gradlew forge1201Build --no-daemon
+          ./gradlew build --no-daemon
 
       - name: Restore the existing custom Rainbow Ant port
         run: |
