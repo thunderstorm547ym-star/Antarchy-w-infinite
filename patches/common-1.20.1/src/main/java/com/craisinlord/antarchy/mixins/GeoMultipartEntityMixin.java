@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.mixins;
 
 import com.craisinlord.antarchy.content.hitbox.GeoHitboxRegistry;
-import com.craisinlord.anthology.multipart.MultipartEntityOwner;
+import com.craisinlord.antarchy.content.hitbox.GeoHitboxMultipartOwner;
 import com.craisinlord.anthology.multipart.MultipartLayout;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
@@ -58,7 +58,7 @@ import org.spongepowered.asm.mixin.Unique;
         "com.craisinlord.antarchy.content.entity.stratoshark.StratosharkEntity",
         "com.craisinlord.antarchy.content.entity.vortex.VortexEntity"
 })
-public abstract class GeoMultipartEntityMixin implements MultipartEntityOwner {
+public abstract class GeoMultipartEntityMixin implements GeoHitboxMultipartOwner {
     @Unique
     @Nullable
     private Entity[] antarchy$geoMultipartParts;
@@ -81,7 +81,7 @@ public abstract class GeoMultipartEntityMixin implements MultipartEntityOwner {
 
     @Override
     public void anthology$syncMultipartParts() {
-        MultipartEntityOwner.super.anthology$syncMultipartParts();
+        GeoHitboxMultipartOwner.super.anthology$syncMultipartParts();
         GeoHitboxRegistry.syncPartPositions((Entity) (Object) this);
     }
 }
