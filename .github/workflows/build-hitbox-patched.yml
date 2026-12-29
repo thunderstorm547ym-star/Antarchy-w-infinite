@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: gecko-hitbox-build
+  cancel-in-progress: true
+
 jobs:
   build-forge-1201:
     runs-on: ubuntu-latest
