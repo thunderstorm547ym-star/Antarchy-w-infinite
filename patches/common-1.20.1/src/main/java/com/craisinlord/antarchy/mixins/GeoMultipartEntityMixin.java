@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(targets = {
         "com.craisinlord.antarchy.content.entity.AppleCowEntity",
         "com.craisinlord.antarchy.content.entity.BedBugEntity",
+        "com.craisinlord.antarchy.content.entity.basilisk.BasiliskEntity",
         "com.craisinlord.antarchy.content.entity.BomberEntity",
         "com.craisinlord.antarchy.content.entity.ButterflyEntity",
         "com.craisinlord.antarchy.content.entity.CaterpillarEntity",
@@ -25,8 +26,10 @@ import org.spongepowered.asm.mixin.Unique;
         "com.craisinlord.antarchy.content.entity.ElkaEntity",
         "com.craisinlord.antarchy.content.entity.EmperorScorpionEntity",
         "com.craisinlord.antarchy.content.entity.FlytrapEntity",
+        "com.craisinlord.antarchy.content.entity.flying_squirrel.FlyingSquirrelEntity",
         "com.craisinlord.antarchy.content.entity.HerculesBeetleEntity",
         "com.craisinlord.antarchy.content.entity.HoverboardEntity",
+        "com.craisinlord.antarchy.content.entity.glimmer.GlimmerEntity",
         "com.craisinlord.antarchy.content.entity.JerryEntity",
         "com.craisinlord.antarchy.content.entity.ManticoreEntity",
         "com.craisinlord.antarchy.content.entity.MantisEntity",
