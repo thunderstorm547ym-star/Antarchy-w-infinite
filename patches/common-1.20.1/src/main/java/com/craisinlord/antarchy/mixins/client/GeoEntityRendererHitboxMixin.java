@@ -67,7 +67,7 @@ public abstract class GeoEntityRendererHitboxMixin<T extends Entity & GeoAnimata
             )
     )
     private void antarchy$captureRenderedBone(PoseStack poseStack, T animatable, GeoBone bone,
-                                              Object renderType, Object bufferSource, Object buffer,
+                                              RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer,
                                               boolean isReRender, float partialTick, int packedLight,
                                               int packedOverlay, float red, float green, float blue,
                                               float alpha, CallbackInfo ci) {
