@@ -5,6 +5,7 @@ import base64
 import gzip
 import json
 import shutil
+import sys
 import zipfile
 from pathlib import Path
 
@@ -152,5 +153,8 @@ def overlay_custom_ported_rainbow_ant(jars_root: Path) -> None:
 
 
 if __name__ == "__main__":
-    apply_source_patches()
-    overlay_custom_ported_rainbow_ant(UPSTREAM / "forge-1.20.1/build/libs")
+    mode = sys.argv[1] if len(sys.argv) > 1 else "all"
+    if mode in ("apply", "all"):
+        apply_source_patches()
+    if mode in ("overlay", "all"):
+        overlay_custom_ported_rainbow_ant(UPSTREAM / "forge-1.20.1/build/libs")
