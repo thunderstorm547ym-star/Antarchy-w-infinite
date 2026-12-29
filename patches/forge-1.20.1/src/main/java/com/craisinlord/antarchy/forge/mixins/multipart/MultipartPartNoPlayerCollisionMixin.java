@@ -23,7 +23,7 @@ public abstract class MultipartPartNoPlayerCollisionMixin {
     }
 
     @Inject(method = "canBeCollidedWith", at = @At("HEAD"), cancellable = true, remap = false)
-    private void antarchy$useCurrentModelBounds(MultipartPartEntity self, CallbackInfoReturnable<Boolean> cir) {
+    private void antarchy$useCurrentModelBounds(CallbackInfoReturnable<Boolean> cir) {
         MultipartPartEntity part = (MultipartPartEntity) (Object) this;
         Entity parent = part.getParent();
         if (parent != null && GeoHitboxRegistry.hasModelHitboxes(parent)) {
