@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Multipart parts remain selectable for attacks but do not act as physical
- * platforms. Hidden model bones have no current AABB and are not selectable.
+ * Model parts remain selectable for attacks even when their parent is passable,
+ * but they are not physical platforms for players. Hidden bones have no ray box.
  */
 @Mixin(targets = "com.craisinlord.anthology.forge.multipart.MultipartPartEntity", remap = false)
 public abstract class MultipartPartNoPlayerCollisionMixin {
@@ -23,12 +23,11 @@ public abstract class MultipartPartNoPlayerCollisionMixin {
     }
 
     @Inject(method = "canBeCollidedWith", at = @At("HEAD"), cancellable = true, remap = false)
-    private void antarchy$hideAbsentModelBones(CallbackInfoReturnable<Boolean> cir) {
+    private void antarchy$useCurrentModelBounds(MultipartPartEntity self, CallbackInfoReturnable<Boolean> cir) {
         MultipartPartEntity part = (MultipartPartEntity) (Object) this;
         Entity parent = part.getParent();
-        if (parent != null && GeoHitboxRegistry.hasModelHitboxes(parent)
-                && GeoHitboxRegistry.dynamicBox(part) == null) {
-            cir.setReturnValue(false);
+        if (parent != null && GeoHitboxRegistry.hasModelHitboxes(parent)) {
+            cir.setReturnValue(GeoHitboxRegistry.dynamicBox(part) != null);
         }
     }
 }
