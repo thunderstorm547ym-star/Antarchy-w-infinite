@@ -205,7 +205,6 @@ def apply_source_patches() -> None:
     add_mixin(forge_mixins, "mixins", "multipart.MultipartPartNoPlayerCollisionMixin")
 
     patch_payload_handlers()
-    stage_antarchy_local_jars()
 
 
 def overlay_custom_ported_anthology() -> None:
@@ -285,6 +284,8 @@ if __name__ == "__main__":
         prepare_local_dependencies()
     if mode in ("apply", "all"):
         apply_source_patches()
+    if mode == "stage-antarchy":
+        stage_antarchy_local_jars()
     if mode in ("overlay-anthology", "all"):
         overlay_custom_ported_anthology()
     if mode in ("overlay", "all"):
