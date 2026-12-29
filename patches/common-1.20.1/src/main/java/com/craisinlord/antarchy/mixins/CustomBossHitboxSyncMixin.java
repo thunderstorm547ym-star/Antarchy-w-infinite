@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
         "com.craisinlord.antarchy.content.entity.antzilla.AntzillaEntity"
 })
 public abstract class CustomBossHitboxSyncMixin {
-    @Inject(method = "anthology$syncMultipartParts", at = @At("TAIL"))
+    @Inject(method = "anthology$syncMultipartParts", at = @At("TAIL"), remap = false)
     private void antarchy$syncRenderedBossHitboxes(CallbackInfo ci) {
         GeoHitboxRegistry.syncPartPositions((Entity) (Object) this);
     }
