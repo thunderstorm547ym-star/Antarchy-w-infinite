@@ -37,7 +37,7 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: gradle
-          cache-dependency-path: antarchy/gradle.properties
+          cache-dependency-path: antarchy/forge-1.20.1/gradle.properties
 
       - name: Apply dynamic hitbox sources and mixin registrations
         run: |
