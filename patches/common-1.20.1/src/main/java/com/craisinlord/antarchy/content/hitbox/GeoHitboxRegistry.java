@@ -84,11 +84,20 @@ public final class GeoHitboxRegistry {
 
         AABB combined = null;
         for (GeoHitboxSyncPayload.Box box : cubeBounds) {
-            if (!validBox(box)) {
+            if (box == null) {
                 continue;
             }
-            AABB next = new AABB(box.minX(), box.minY(), box.minZ(),
-                    box.maxX(), box.maxY(), box.maxZ());
+            AABB next = padThinAxes(new AABB(
+                    box.minX(), box.minY(), box.minZ(),
+                    box.maxX(), box.maxY(), box.maxZ()
+            ));
+            GeoHitboxSyncPayload.Box padded = new GeoHitboxSyncPayload.Box(
+                    (float) next.minX, (float) next.minY, (float) next.minZ,
+                    (float) next.maxX, (float) next.maxY, (float) next.maxZ
+            );
+            if (!validBox(padded)) {
+                continue;
+            }
             combined = combined == null ? next : combined.minmax(next);
         }
         if (combined != null) {
