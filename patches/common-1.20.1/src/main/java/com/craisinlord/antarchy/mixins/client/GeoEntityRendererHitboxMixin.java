@@ -1,9 +1,9 @@
 package com.craisinlord.antarchy.mixins.client;
 
 import com.craisinlord.antarchy.content.hitbox.GeoHitboxRegistry;
+import com.craisinlord.antarchy.content.network.GeoHitboxSyncPayload;
 import com.craisinlord.anthology.multipart.MultipartEntityOwner;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
