@@ -26,7 +26,7 @@ public abstract class MultipartPartNoPlayerCollisionMixin {
     private void antarchy$hideAbsentModelBones(CallbackInfoReturnable<Boolean> cir) {
         MultipartPartEntity part = (MultipartPartEntity) (Object) this;
         Entity parent = part.getParent();
-        if (parent != null && GeoHitboxRegistry.hasAutoLayout(parent)
+        if (parent != null && GeoHitboxRegistry.hasModelHitboxes(parent)
                 && GeoHitboxRegistry.dynamicBox(part) == null) {
             cir.setReturnValue(false);
         }
