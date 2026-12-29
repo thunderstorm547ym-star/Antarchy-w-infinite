@@ -104,9 +104,26 @@ def patch_payload_handlers() -> None:
     path.write_text(source, encoding="utf-8")
 
 
+def patch_glimmer_frog_behavior() -> None:
+    path = UPSTREAM / "common-1.x-shared/src/main/java/com/craisinlord/antarchy/content/entity/glimmer/GlimmerFrogBehavior.java"
+    source = path.read_text(encoding="utf-8")
+    import_marker = "import com.craisinlord.anthology.multipart.MultipartEntityOwner;"
+    new_import = "import com.craisinlord.antarchy.content.hitbox.GeoHitboxMultipartOwner;"
+    if new_import not in source:
+        source = source.replace(import_marker, import_marker + "\\n" + new_import, 1)
+    old_condition = "if (target instanceof MultipartEntityOwner || target instanceof EnderDragon || target instanceof WitherBoss) {"
+    new_condition = "if ((target instanceof MultipartEntityOwner && !(target instanceof GeoHitboxMultipartOwner)) || target instanceof EnderDragon || target instanceof WitherBoss) {"
+    if old_condition not in source and new_condition not in source:
+        raise RuntimeError("Could not find Glimmer Frog multipart-exclusion anchor")
+    source = source.replace(old_condition, new_condition, 1)
+    path.write_text(source, encoding="utf-8")
+
+
 def apply_source_patches() -> None:
     copy_overlay("common-1.20.1/src/main/java", "common-1.20.1/src/main/java")
+    copy_overlay("common-1.x-shared/src/main/java", "common-1.x-shared/src/main/java")
     copy_overlay("forge-1.20.1/src/main/java", "forge-1.20.1/src/main/java")
+    patch_glimmer_frog_behavior()
 
     common_mixins = UPSTREAM / "common-1.20.1/src/main/resources/antarchy-common.mixins.json"
     add_mixin(common_mixins, "mixins", "GeoMultipartEntityMixin")
