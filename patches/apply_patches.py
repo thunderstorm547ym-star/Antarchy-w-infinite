@@ -110,7 +110,7 @@ def patch_glimmer_frog_behavior() -> None:
     import_marker = "import com.craisinlord.anthology.multipart.MultipartEntityOwner;"
     new_import = "import com.craisinlord.antarchy.content.hitbox.GeoHitboxMultipartOwner;"
     if new_import not in source:
-        source = source.replace(import_marker, import_marker + "\\n" + new_import, 1)
+        source = source.replace(import_marker, import_marker + chr(10) + new_import, 1)
     old_condition = "if (target instanceof MultipartEntityOwner || target instanceof EnderDragon || target instanceof WitherBoss) {"
     new_condition = "if ((target instanceof MultipartEntityOwner && !(target instanceof GeoHitboxMultipartOwner)) || target instanceof EnderDragon || target instanceof WitherBoss) {"
     if old_condition not in source and new_condition not in source:
