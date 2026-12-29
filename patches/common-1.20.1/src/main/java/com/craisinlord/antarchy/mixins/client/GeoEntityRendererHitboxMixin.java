@@ -45,7 +45,7 @@ public abstract class GeoEntityRendererHitboxMixin<T extends Entity & GeoAnimata
             remap = false,
             at = @At(
                     value = "INVOKE",
-                    target = "Lsoftware/bernie/geckolib/util/RenderUtils;translateAwayFromPivotPoint(Lcom/mojang/blaze3d/vertex/PoseStack;Lsoftware/bernie/geckolib/cache/object/GeoBone;)V",
+                    target = "Lsoftware/bernie/geckolib/util/RenderUtils;translateAwayFromPivotPoint(Lcom/mojang/blaze3d/vertex/PoseStack;Lsoftware/bernie/geckolib/core/animatable/model/CoreGeoBone;)V",
                     shift = At.Shift.AFTER
             )
     )
