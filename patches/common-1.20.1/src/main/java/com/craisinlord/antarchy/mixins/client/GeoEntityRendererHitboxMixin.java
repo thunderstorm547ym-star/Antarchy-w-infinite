@@ -69,7 +69,6 @@ public abstract class GeoEntityRendererHitboxMixin<T extends Entity & GeoAnimata
 
         // One independent target volume per rendered GeoCube. Never merge cubes
         // belonging to the same bone: that creates large empty hitbox regions.
-        List<GeoHitboxSyncPayload.Box> cubeBounds = new ArrayList<>();
         int cubeIndex = 0;
         for (GeoCube cube : bone.getCubes()) {
             int currentCube = cubeIndex++;
@@ -116,13 +115,11 @@ public abstract class GeoEntityRendererHitboxMixin<T extends Entity & GeoAnimata
             if (found && Float.isFinite(minX) && Float.isFinite(minY) && Float.isFinite(minZ)
                     && Float.isFinite(maxX) && Float.isFinite(maxY) && Float.isFinite(maxZ)
                     && maxX > minX && maxY > minY && maxZ > minZ) {
-                cubeBounds.add(new GeoHitboxSyncPayload.Box(minX, minY, minZ, maxX, maxY, maxZ));
+                GeoHitboxRegistry.captureBone(animatable, bone.getName() + "#" + currentCube,
+                        List.of(new GeoHitboxSyncPayload.Box(minX, minY, minZ, maxX, maxY, maxZ)));
             }
         }
 
-        for (int i = 0; i < cubeBounds.size(); i++) {
-            GeoHitboxRegistry.captureBone(animatable, bone.getName() + "#" + i, List.of(cubeBounds.get(i)));
-        }
     }
 
     @Inject(method = "renderRecursively", at = @At("RETURN"), remap = false)
