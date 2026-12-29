@@ -1,0 +1,81 @@
+name: Build Antarchy Forge 1.20.1 with dynamic model hitboxes
+
+on:
+  push:
+    branches:
+      - gecko-hitbox-work
+    paths:
+      - "patches/**"
+      - ".github/workflows/build-hitbox-patched.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-forge-1201:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout hitbox patch
+        uses: actions/checkout@v4
+
+      - name: Checkout exact Antarchy 2.6.0 source
+        uses: actions/checkout@v4
+        with:
+          repository: craisinlord/Antarchy
+          ref: a0a8159b8c64267cab8b846f138a014bf99998d4
+          path: antarchy
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+          cache-dependency-path: antarchy/gradle.properties
+
+      - name: Apply dynamic hitbox sources and mixin registrations
+        run: |
+          python3 -m py_compile patches/apply_patches.py
+          python3 patches/apply_patches.py apply
+
+      - name: Build Forge 1.20.1
+        working-directory: antarchy
+        run: |
+          chmod +x gradlew
+          ./gradlew forge1201Build --no-daemon
+
+      - name: Restore the existing custom Rainbow Ant port
+        run: |
+          python3 patches/apply_patches.py overlay
+
+      - name: Verify produced JAR
+        run: |
+          find antarchy/forge-1.20.1/build/libs -maxdepth 1 -type f -name "*.jar" -print
+          test -f antarchy/forge-1.20.1/build/libs/antarchy-forge-1.20.1-2.6.0.jar
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import Path
+          jar = Path("antarchy/forge-1.20.1/build/libs/antarchy-forge-1.20.1-2.6.0.jar")
+          with zipfile.ZipFile(jar) as z:
+              names = set(z.namelist())
+              required = [
+                  "com/craisinlord/antarchy/content/entity/ant/RainbowAntEntity.class",
+                  "com/craisinlord/antarchy/content/entity/ant/AntRespawnCheck.class",
+                  "com/craisinlord/antarchy/content/hitbox/GeoHitboxRegistry.class",
+                  "com/craisinlord/antarchy/content/network/GeoHitboxSyncPayload.class",
+              ]
+              missing = [name for name in required if name not in names]
+              if missing:
+                  raise SystemExit("Missing required classes: " + ", ".join(missing))
+              print("JAR entries verified:", len(names))
+          PY
+
+      - name: Upload patched Forge JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: antarchy-forge-1.20.1-2.6.0-dynamic-hitboxes
+          path: antarchy/forge-1.20.1/build/libs/antarchy-forge-1.20.1-2.6.0.jar
+          if-no-files-found: error
+          retention-days: 14
