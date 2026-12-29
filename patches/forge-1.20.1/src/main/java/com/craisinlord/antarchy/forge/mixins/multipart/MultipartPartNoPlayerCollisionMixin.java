@@ -13,16 +13,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * Multipart parts remain selectable for attacks but do not act as physical
  * platforms. Hidden model bones have no current AABB and are not selectable.
  */
-@Mixin(targets = "com.craisinlord.anthology.forge.multipart.MultipartPartEntity")
+@Mixin(targets = "com.craisinlord.anthology.forge.multipart.MultipartPartEntity", remap = false)
 public abstract class MultipartPartNoPlayerCollisionMixin {
-    @Inject(method = "canCollideWith", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "canCollideWith", at = @At("HEAD"), cancellable = true, remap = false)
     private void antarchy$playersDoNotStandOnBossParts(Entity other, CallbackInfoReturnable<Boolean> cir) {
         if (other instanceof Player) {
             cir.setReturnValue(false);
         }
     }
 
-    @Inject(method = "canBeCollidedWith", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "canBeCollidedWith", at = @At("HEAD"), cancellable = true, remap = false)
     private void antarchy$hideAbsentModelBones(CallbackInfoReturnable<Boolean> cir) {
         MultipartPartEntity part = (MultipartPartEntity) (Object) this;
         Entity parent = part.getParent();
