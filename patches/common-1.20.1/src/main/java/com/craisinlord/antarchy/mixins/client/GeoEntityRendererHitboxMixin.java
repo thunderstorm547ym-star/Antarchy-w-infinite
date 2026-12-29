@@ -8,6 +8,8 @@ import java.util.List;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,13 +21,14 @@ import software.bernie.geckolib.cache.object.GeoCube;
 import software.bernie.geckolib.cache.object.GeoQuad;
 import software.bernie.geckolib.cache.object.GeoVertex;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import software.bernie.geckolib.core.animatable.GeoAnimatable;
 
 /**
  * Reads the exact animated bone and cube transforms GeckoLib is using for rendering.
  * The resulting model-space AABBs are collected once per frame and sent to the server.
  */
 @Mixin(GeoEntityRenderer.class)
-public abstract class GeoEntityRendererHitboxMixin<T extends Entity> {
+public abstract class GeoEntityRendererHitboxMixin<T extends Entity & GeoAnimatable> {
     @Inject(method = "render", at = @At("HEAD"))
     private void antarchy$beginHitboxFrame(T entity, float entityYaw, float partialTick,
                                            PoseStack poseStack, MultiBufferSource bufferSource,
@@ -46,7 +49,7 @@ public abstract class GeoEntityRendererHitboxMixin<T extends Entity> {
 
     @Inject(method = "renderRecursively", at = @At("HEAD"))
     private void antarchy$trackAnimatedBone(PoseStack poseStack, T animatable, GeoBone bone,
-                                            Object renderType, Object bufferSource, Object buffer,
+                                            RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer,
                                             boolean isReRender, float partialTick, int packedLight,
                                             int packedOverlay, float red, float green, float blue,
                                             float alpha, CallbackInfo ci) {
