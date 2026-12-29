@@ -32,6 +32,14 @@ public abstract class GeoHitboxEntityMixin {
         }
     }
 
+    @Inject(method = "canBeCollidedWith", at = @At("HEAD"), cancellable = true)
+    private void antarchy$parentIsNotAPlayerPlatform(CallbackInfoReturnable<Boolean> cir) {
+        Entity entity = (Entity) (Object) this;
+        if (entity instanceof MultipartEntityOwner && GeoHitboxRegistry.hasModelHitboxes(entity)) {
+            cir.setReturnValue(false);
+        }
+    }
+
     @Inject(method = "isPickable", at = @At("HEAD"), cancellable = true)
     private void antarchy$selectModelPartsInsteadOfParent(CallbackInfoReturnable<Boolean> cir) {
         Entity entity = (Entity) (Object) this;
