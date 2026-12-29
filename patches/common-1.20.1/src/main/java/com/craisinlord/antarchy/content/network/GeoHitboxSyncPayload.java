@@ -14,7 +14,7 @@ import net.minecraft.network.FriendlyByteBuf;
  */
 public record GeoHitboxSyncPayload(int entityId, List<String> boneNames, List<Box> boxes)
         implements CustomPacketPayload {
-    public static final int MAX_PARTS = 128;
+    public static final int MAX_PARTS = 1024;
     public static final Type<GeoHitboxSyncPayload> TYPE =
             new Type<>(Antarchy.id("geo_hitbox_sync"));
 
