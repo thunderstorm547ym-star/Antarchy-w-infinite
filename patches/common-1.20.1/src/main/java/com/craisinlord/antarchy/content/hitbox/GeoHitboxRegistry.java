@@ -342,11 +342,11 @@ public final class GeoHitboxRegistry {
 
         String[] chain = null;
         int segment = -1;
-        int split = name.lastIndexOf('_');
-        if (split > 0 && split < name.length() - 1) {
+        int split = partName.lastIndexOf('_');
+        if (split > 0 && split < partName.length() - 1) {
             try {
-                segment = Integer.parseInt(name.substring(split + 1));
-                String limb = name.substring(0, split);
+                segment = Integer.parseInt(partName.substring(split + 1));
+                String limb = normalize(partName.substring(0, split));
                 chain = switch (limb) {
                     case "leftarm" -> arm;
                     case "rightarm" -> rightArm;
