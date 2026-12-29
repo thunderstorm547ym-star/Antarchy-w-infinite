@@ -105,17 +105,28 @@ public final class GeoHitboxRegistry {
             return;
         }
 
-        List<String> names = new ArrayList<>(frame.bounds.keySet());
+        registerBoneNames(entity, new ArrayList<>(frame.bounds.keySet()));
+        List<String> names = boneNames(entity);
+        if (names.isEmpty()) {
+            return;
+        }
+
+        // Keep the part indexes stable even when an animated bone becomes hidden.
+        // A zero-size placeholder causes that part to lose its dynamic collision box.
         List<GeoHitboxSyncPayload.Box> boxes = new ArrayList<>(names.size());
         for (String name : names) {
-            AABB box = padThinAxes(frame.bounds.get(name));
+            AABB current = frame.bounds.get(name);
+            if (current == null) {
+                boxes.add(new GeoHitboxSyncPayload.Box(0, 0, 0, 0, 0, 0));
+                continue;
+            }
+            AABB box = padThinAxes(current);
             boxes.add(new GeoHitboxSyncPayload.Box(
                     (float) box.minX, (float) box.minY, (float) box.minZ,
                     (float) box.maxX, (float) box.maxY, (float) box.maxZ
             ));
         }
 
-        registerBoneNames(entity, names);
         applyRelativeBoxes(entity, names, boxes);
         syncPartPositions(entity);
 
@@ -160,8 +171,11 @@ public final class GeoHitboxRegistry {
             return false;
         }
 
+        if (BONE_NAMES.containsKey(entity)) {
+            return false;
+        }
         List<String> names = List.copyOf(unique);
-        List<String> previousNames = BONE_NAMES.put(entity, names);
+        BONE_NAMES.put(entity, names);
         MultipartLayout authoredLayout = owner.anthology$getMultipartLayout();
         MultipartPartDefinition[] authoredParts = authoredLayout == null
                 ? NO_PARTS
@@ -169,7 +183,7 @@ public final class GeoHitboxRegistry {
 
         // Boss parts have gameplay meaning and must retain their exact order.
         if (authoredParts != null && authoredParts.length > 0) {
-            return previousNames == null || !previousNames.equals(names);
+            return true;
         }
 
         MultipartPartDefinition[] definitions = new MultipartPartDefinition[names.size()];
@@ -186,7 +200,7 @@ public final class GeoHitboxRegistry {
             owner.anthology$discardMultipartParts();
             owner.anthology$spawnMultipartParts();
         }
-        return oldLayout == null || !oldLayout.names.equals(names);
+        return oldLayout == null;
     }
 
     public static boolean shouldSendClientUpdate(Entity entity) {
@@ -256,9 +270,12 @@ public final class GeoHitboxRegistry {
             boolean prefix = alias.endsWith("*");
             String key = prefix ? alias.substring(0, alias.length() - 1) : alias;
             for (Map.Entry<String, AABB> entry : byBone.entrySet()) {
+                String normalizedKey = normalize(key);
+                String normalizedCandidate = normalize(entry.getKey());
                 boolean match = prefix
-                        ? normalize(entry.getKey()).startsWith(normalize(key))
-                        : normalize(entry.getKey()).equals(normalize(key));
+                        ? normalizedCandidate.startsWith(normalizedKey)
+                            || normalizedCandidate.contains(normalizedKey)
+                        : normalizedCandidate.equals(normalizedKey);
                 if (match) {
                     union = union == null ? entry.getValue() : union.minmax(entry.getValue());
                 }
@@ -293,10 +310,10 @@ public final class GeoHitboxRegistry {
                 case "firehead" -> result.add("L_head");
                 case "crownhead" -> result.add("head");
                 case "icehead" -> result.add("R_head");
-                case "leftwing" -> result.add("L_wing*");
-                case "rightwing" -> result.add("R_wing*");
+                case "leftwing", "leftwinginner" -> result.add("L_wing*");
+                case "rightwing", "rightwinginner" -> result.add("R_wing*");
                 case "necks" -> result.addAll(List.of("L_neck*", "R_neck*", "neck*"));
-                case "tail" -> result.add("Tail*");
+                case "tail", "tail01" -> result.add("Tail*");
                 default -> {
                 }
             }
@@ -309,23 +326,47 @@ public final class GeoHitboxRegistry {
                 case "leftneck" -> result.add("L_neck*");
                 case "centerneck" -> result.add("neck*");
                 case "rightneck" -> result.add("R_neck*");
-                case "leftwing" -> result.add("L_wing*");
-                case "rightwing" -> result.add("R_wing*");
-                case "tail" -> result.add("Tail*");
+                case "leftwing", "leftwinginner" -> result.add("L_wing*");
+                case "rightwing", "rightwinginner" -> result.add("R_wing*");
+                case "tail", "tail01" -> result.add("Tail*");
                 default -> {
                 }
             }
         } else if (id.contains("antzilla")) {
             switch (name) {
                 case "chest" -> result.addAll(List.of("upper_torso", "torso"));
-                case "rightarm" -> result.add("right_arm*");
-                case "leftarm" -> result.add("left_arm*");
+                case "rightarm" -> result.addAll(List.of("right_arm", "right_arm2", "right_arm3"));
+                case "leftarm" -> result.addAll(List.of("left_arm", "left_arm2", "left_arm3"));
                 case "rightclaw" -> result.addAll(List.of("bottom_pincer_right*", "right_razor*"));
                 case "leftclaw" -> result.addAll(List.of("bottom_pincer_left*", "left_razor*"));
-                case "rightlegs" -> result.add("right_*leg*");
-                case "leftlegs" -> result.add("left_*leg*");
+                case "rightlegs" -> result.addAll(List.of("right_front_leg", "right_leg", "right_leg_back"));
+                case "leftlegs" -> result.addAll(List.of("left_front_leg", "left_leg", "left_leg_back"));
                 default -> {
                 }
+            }
+        } else if (id.contains("kraken")) {
+            if (name.startsWith("head")) {
+                result.addAll(List.of("head_top*", "jaw*", "mouth"));
+            } else if (name.startsWith("body")) {
+                result.add("body");
+            } else if (name.equals("snout") || name.equals("crest")) {
+                result.addAll(List.of("head_top*", "mouth"));
+            } else if (name.equals("beak")) {
+                result.addAll(List.of("jaw*", "mouth"));
+            } else if (name.equals("left_eye")) {
+                result.add("left_eye");
+            } else if (name.equals("right_eye")) {
+                result.add("right_eye");
+            } else if (name.contains("arm")) {
+                result.addAll(List.of("l_arm*", "r_arm*", "l_hand*", "r_hand*"));
+            } else if (name.contains("back")) {
+                result.addAll(List.of("center_tentacule_back*", "l_back_tentacule*", "r_back_tentacule*"));
+            } else if (name.contains("left")) {
+                result.addAll(List.of("l_tentacule*", "l_back_tentacule*"));
+            } else if (name.contains("right")) {
+                result.addAll(List.of("r_tentacule*", "r_back_tentacule*"));
+            } else {
+                result.addAll(List.of("center_tentacule*", "center_tentacule_back*"));
             }
         } else if (id.contains("basilisk")) {
             switch (name) {
